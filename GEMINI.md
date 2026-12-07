@@ -1,0 +1,11 @@
+# Proje Kuralları ve Geliştirme Standartları
+- 3. sınıf Bilgisayar Mühendisliği öğrencisi seviyesinde sade, anlaşılır ve ASP.NET Core MVC (.NET 10) müfredatına uygun kod yaz.
+- Aşırı soyutlanmış kurumsal kalıplar (Repository Pattern, Unit of Work, MediatR, AutoMapper, CQRS vb.) KULLANMA.
+- İş kurallarını `Services/` klasöründeki sade servis sınıflarına yaz ve `Program.cs` içinde `AddScoped` ile kaydet. MVC Controller, REST API ve MCP araçları aynı servis katmanını kullanmalıdır.
+- Sınıf, metot ve değişken isimlerinde okunabilir Türkçe isimler kullan (`Klinik`, `Hizmet`, `Veteriner`, `EvcilHayvan`, `AsiKaydi`, `Randevu`, `RandevuServisi`).
+- .NET 10 Minimal Hosting (`Program.cs`) yapısını kullan; middleware sırasını (`UseRouting` -> `UseAuthentication` -> `UseAuthorization` -> `MapControllerRoute`) koru.
+- Over-posting önlemek için `[HttpPost]` action'larında doğrudan Entity alma; `ViewModels/` altında ayrı ViewModel sınıfları ve Türkçe `ErrorMessage` içeren doğrulama kuralları (`[Required]`, `[StringLength]`, `[Range]`, `[EmailAddress]`, `[Compare]`, `IValidatableObject`) kullan.
+- POST action'larında `[ValidateAntiForgeryToken]`, `if (!ModelState.IsValid) return View(model);`, PRG (`RedirectToAction`) ve `TempData` bildirimlerini kullan; View'larda `_ValidationScriptsPartial`, Tag Helper'lar ve Bootstrap 5 kullan.
+- Veritabanı olarak SQLite + EF Core (Code First) kullan (`appsettings.json` içinde parola bulundurma).
+- ASP.NET Core Identity ile `Admin`, `Veteriner` ve `Uye` rollerini kur. Şifre kurallarını `RequiredLength = 3`, `RequireDigit = false`, `RequireUppercase = false`, `RequireLowercase = false`, `RequireNonAlphanumeric = false` yap ve Seed Data ile `b241210036@sakarya.edu.tr` / `sau` admin hesabını oluştur.
+- IDOR Koruması: `Uye` rolündeki kullanıcı URL'den `id` değiştirerek başka bir üyenin hayvanını, aşısını veya randevusunu görememeli, düzenleyememeli ve silememelidir.
