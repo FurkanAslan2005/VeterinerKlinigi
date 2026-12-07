@@ -1,0 +1,106 @@
+@model List<EvcilHayvan>
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım";
+    var yaklasanAsilar = ViewBag.YaklasanAsilar as List<AsiKaydi> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 fw-bold mb-0">Evcil Hayvanlarım</h2>
+    <a asp-action="Ekle" class="btn btn-primary">+ Yeni Evcil Hayvan Ekle</a>
+</div>
+
+@if (yaklasanAsilar.Any())
+{
+    <div class="alert alert-warning shadow-sm">
+        <div class="fw-bold mb-1">⚠️ Yaklaşan / Gecikmiş Aşılar</div>
+        <ul class="mb-0 small">
+            @foreach (var asi in yaklasanAsilar)
+            {
+                var kalan = (asi.SonrakiDozTarihi!.Value.Date - DateTime.Today).Days;
+                <li>
+                    <strong>@asi.EvcilHayvan?.Ad</strong> - @asi.AsiAdi
+                    (Tarih: @asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy") —
+                    @if (kalan < 0)
+                    {
+                        <span class="text-danger fw-bold">@Math.Abs(kalan) gün gecikti!</span>
+                    }
+                    else if (kalan == 0)
+                    {
+                        <span class="text-danger fw-bold">Bugün!</span>
+                    }
+                    else
+                    {
+                        <span class="fw-semibold">@kalan gün kaldı</span>
+                    })
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="card shadow-sm">
+        <div class="card-body text-center py-5">
+            <p class="text-muted mb-3">Henüz kayıtlı bir evcil hayvanınız bulunmuyor.</p>
+            <a asp-action="Ekle" class="btn btn-primary">İlk Evcil Hayvanınızı Ekleyin</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var hayvan in Model)
+        {
+            var yaklasanVar = hayvan.AsiKayitlari.Any(a => a.SonrakiDozTarihi.HasValue && a.SonrakiDozTarihi.Value.Date <= DateTime.Today.AddDays(30));
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            @if (!string.IsNullOrWhiteSpace(hayvan.FotografYolu))
+                            {
+                                <img src="@hayvan.FotografYolu" alt="@hayvan.Ad" class="pet-avatar" />
+                            }
+                            else
+                            {
+                                <div class="pet-avatar bg-primary-subtle text-primary d-flex align-items-center justify-content-center fs-4 fw-bold">
+                                    🐾
+                                </div>
+                            }
+                            <div>
+                                <h5 class="fw-bold mb-0">@hayvan.Ad</h5>
+                                <div class="small text-muted">@hayvan.Tur • @hayvan.Irk</div>
+                                @if (User.IsInRole("Admin") && hayvan.Sahip != null)
+                                {
+                                    <div class="small text-secondary">Sahip: @hayvan.Sahip.AdSoyad</div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="small mb-2">
+                            <div><strong>Doğum Tarihi:</strong> @hayvan.DogumTarihi.ToString("dd.MM.yyyy")</div>
+                            <div><strong>Kilo:</strong> @hayvan.Kilo kg</div>
+                            <div><strong>Kayıtlı Aşı:</strong> @hayvan.AsiKayitlari.Count adet</div>
+                        </div>
+
+                        @if (yaklasanVar)
+                        {
+                            <span class="badge bg-warning text-dark mb-2">Yaklaşan Aşısı Var!</span>
+                        }
+                    </div>
+                    <div class="card-footer bg-white d-flex flex-wrap gap-1 justify-content-between">
+                        <div class="d-flex gap-1">
+                            <a asp-action="Detay" asp-route-id="@hayvan.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                            <a asp-action="Duzenle" asp-route-id="@hayvan.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        </div>
+                        <form asp-action="Sil" asp-route-id="@hayvan.Id" method="post"
+                              onsubmit="return confirm('@hayvan.Ad kaydını ve ilişkili tüm aşı/randevu kayıtlarını silmek istediğinize emin misiniz?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

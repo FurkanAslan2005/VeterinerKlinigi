@@ -1,0 +1,141 @@
+﻿@{
+    ViewData["Title"] = "Ana Sayfa";
+    var klinikler = ViewBag.Klinikler as List<Klinik> ?? new();
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new();
+    var veterinerler = ViewBag.Veterinerler as List<Veteriner> ?? new();
+    var yaklasanAsilar = ViewBag.YaklasanAsilar as List<AsiKaydi> ?? new();
+}
+
+<div class="p-4 p-md-5 mb-4 rounded-4 bg-primary text-white shadow-sm">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-6 fw-bold">Veteriner Kliniği Randevu ve Hasta Takip Sistemi</h1>
+            <p class="lead mb-3">
+                Evcil dostlarınızın muayene, aşı takibi ve tedavi randevularını kolayca planlayın, geçmiş sağlık kayıtlarına tek yerden ulaşın.
+            </p>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    @if (User.IsInRole("Uye") || User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Randevu" asp-action="Olustur" class="btn btn-warning fw-semibold">Hemen Randevu Al</a>
+                        <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-light">Evcil Hayvanlarım</a>
+                    }
+                    <a asp-controller="Randevu" asp-action="Index" class="btn btn-light text-primary fw-semibold">Randevularım</a>
+                </div>
+            }
+            else
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Hesap" asp-action="Giris" class="btn btn-light text-primary fw-semibold">Giriş Yap</a>
+                    <a asp-controller="Hesap" asp-action="KayitOl" class="btn btn-outline-light">Üye Ol</a>
+                </div>
+            }
+        </div>
+        <div class="col-lg-4 mt-3 mt-lg-0">
+            @if (klinikler.Any())
+            {
+                var ilkKlinik = klinikler.First();
+                <div class="bg-white text-dark rounded-3 p-3 shadow-sm">
+                    <h6 class="fw-bold text-primary mb-2">@ilkKlinik.Ad</h6>
+                    <p class="small mb-1"><strong>Adres:</strong> @ilkKlinik.Adres</p>
+                    <p class="small mb-1"><strong>Telefon:</strong> @ilkKlinik.Telefon</p>
+                    <p class="small mb-0">
+                        <strong>Çalışma Saatleri:</strong>
+                        @ilkKlinik.AcilisSaati.ToString(@"hh\:mm") - @ilkKlinik.KapanisSaati.ToString(@"hh\:mm")
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (yaklasanAsilar.Any())
+{
+    <div class="alert alert-warning border-warning shadow-sm mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="alert-heading mb-0">⚠️ Yaklaşan / Gecikmiş Aşı Hatırlatmaları (30 Gün İçinde)</h5>
+            <a asp-controller="AsiKaydi" asp-action="Index" class="btn btn-sm btn-warning">Tüm Aşı Takvimi</a>
+        </div>
+        <div class="row g-2">
+            @foreach (var asi in yaklasanAsilar.Take(4))
+            {
+                var kalan = (asi.SonrakiDozTarihi!.Value.Date - DateTime.Today).Days;
+                var rozetSinifi = kalan < 0 ? "bg-danger" : (kalan <= 7 ? "bg-danger" : "bg-warning text-dark");
+                var rozetMetni = kalan < 0 ? $"{Math.Abs(kalan)} gün gecikti" : (kalan == 0 ? "Bugün!" : $"{kalan} gün kaldı");
+
+                <div class="col-md-6">
+                    <div class="bg-white rounded p-2 border d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>@asi.EvcilHayvan?.Ad</strong> - @asi.AsiAdi
+                            <div class="small text-muted">Sonraki Doz: @asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy")</div>
+                        </div>
+                        <span class="badge @rozetSinifi">@rozetMetni</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold">Klinik Hizmetlerimiz</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Hizmet</th>
+                                <th>Süre</th>
+                                <th class="text-end">Ücret</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in hizmetler)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">@h.Ad</div>
+                                        @if (!string.IsNullOrWhiteSpace(h.Aciklama))
+                                        {
+                                            <div class="small text-muted">@h.Aciklama</div>
+                                        }
+                                    </td>
+                                    <td><span class="badge bg-secondary">@h.SureDakika dk</span></td>
+                                    <td class="text-end fw-semibold text-primary">@h.Ucret.ToString("N0") TL</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold">Veteriner Hekimlerimiz</div>
+            <div class="card-body">
+                @foreach (var v in veterinerler)
+                {
+                    <div class="border rounded-3 p-3 mb-3">
+                        <h6 class="fw-bold mb-1">@v.AdSoyad</h6>
+                        <div class="text-primary small mb-2">@v.UzmanlikAlani</div>
+                        <div class="small text-muted mb-2">
+                            <strong>Müsaitlik:</strong> @GunYardimcisi.GunleriFormatla(v.MusaitlikGunleri)
+                            (@v.BaslangicSaati.ToString(@"hh\:mm") - @v.BitisSaati.ToString(@"hh\:mm"))
+                        </div>
+                        <div class="d-flex flex-wrap gap-1">
+                            @foreach (var vh in v.VeterinerHizmetler.Where(x => x.Hizmet != null))
+                            {
+                                <span class="badge bg-light text-dark border">@vh.Hizmet!.Ad</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

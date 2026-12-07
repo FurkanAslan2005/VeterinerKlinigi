@@ -1,0 +1,133 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = $"{Model.Ad} - Detay";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 fw-bold mb-0">@Model.Ad - Hasta Kartı</h2>
+    <div class="d-flex gap-2">
+        <a asp-controller="AsiKaydi" asp-action="Ekle" asp-route-evcilHayvanId="@Model.Id" class="btn btn-sm btn-success">+ Aşı Ekle</a>
+        <a asp-controller="Randevu" asp-action="Olustur" asp-route-evcilHayvanId="@Model.Id" class="btn btn-sm btn-warning">+ Randevu Al</a>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-4">
+            @if (!string.IsNullOrWhiteSpace(Model.FotografYolu))
+            {
+                <img src="@Model.FotografYolu" alt="@Model.Ad" class="pet-avatar-lg" />
+            }
+            else
+            {
+                <div class="pet-avatar-lg bg-primary-subtle text-primary d-flex align-items-center justify-content-center display-4">
+                    🐾
+                </div>
+            }
+            <div>
+                <h3 class="fw-bold mb-1">@Model.Ad</h3>
+                <p class="text-muted mb-2">@Model.Tur / @Model.Irk</p>
+                <div class="row g-3 small">
+                    <div class="col-auto"><strong>Doğum Tarihi:</strong> @Model.DogumTarihi.ToString("dd.MM.yyyy")</div>
+                    <div class="col-auto"><strong>Kilo:</strong> @Model.Kilo kg</div>
+                    @if (Model.Sahip != null)
+                    {
+                        <div class="col-auto"><strong>Sahip:</strong> @Model.Sahip.AdSoyad</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                <span>Aşı Geçmişi ve Takvimi</span>
+                <a asp-controller="AsiKaydi" asp-action="Ekle" asp-route-evcilHayvanId="@Model.Id" class="btn btn-sm btn-outline-success">Ekle</a>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.AsiKayitlari.Any())
+                {
+                    <p class="p-3 text-muted mb-0">Henüz aşı kaydı eklenmemiş.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Aşı</th>
+                                    <th>Yapıldığı</th>
+                                    <th>Sonraki Doz</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var a in Model.AsiKayitlari)
+                                {
+                                    var yaklasiyor = a.SonrakiDozTarihi.HasValue && a.SonrakiDozTarihi.Value.Date <= DateTime.Today.AddDays(30);
+                                    <tr class="@(yaklasiyor ? "table-warning" : "")">
+                                        <td>
+                                            <div class="fw-semibold">@a.AsiAdi</div>
+                                            @if (!string.IsNullOrWhiteSpace(a.Not))
+                                            {
+                                                <div class="small text-muted">@a.Not</div>
+                                            }
+                                        </td>
+                                        <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                        <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold">Randevu Geçmişi</div>
+            <div class="card-body p-0">
+                @if (!Model.Randevular.Any())
+                {
+                    <p class="p-3 text-muted mb-0">Henüz randevu kaydı bulunmuyor.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Tarih</th>
+                                    <th>Hizmet / Hekim</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in Model.Randevular)
+                                {
+                                    <tr>
+                                        <td>@r.BaslangicTarihSaati.ToString("dd.MM.yyyy HH:mm")</td>
+                                        <td>
+                                            <div class="fw-semibold">@r.Hizmet?.Ad</div>
+                                            <div class="small text-muted">@r.Veteriner?.AdSoyad</div>
+                                        </td>
+                                        <td>
+                                            <a asp-controller="Randevu" asp-action="Detay" asp-route-id="@r.Id" class="badge bg-primary text-decoration-none">
+                                                @r.Durum
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

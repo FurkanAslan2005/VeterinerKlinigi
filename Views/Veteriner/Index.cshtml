@@ -1,0 +1,58 @@
+@model List<Veteriner>
+@{
+    ViewData["Title"] = "Veteriner Hekimler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 fw-bold mb-0">Veteriner Hekim Yönetimi</h2>
+    <a asp-action="Ekle" class="btn btn-primary">+ Yeni Veteriner Ekle</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Uzmanlık</th>
+                    <th>Müsaitlik</th>
+                    <th>Hizmetler</th>
+                    <th>Hesap</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@v.AdSoyad</td>
+                        <td>@v.UzmanlikAlani</td>
+                        <td>
+                            <div class="small">@GunYardimcisi.GunleriFormatla(v.MusaitlikGunleri)</div>
+                            <span class="badge bg-light text-dark border">
+                                @v.BaslangicSaati.ToString(@"hh\:mm") - @v.BitisSaati.ToString(@"hh\:mm")
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                @foreach (var vh in v.VeterinerHizmetler.Where(x => x.Hizmet != null))
+                                {
+                                    <span class="badge bg-primary-subtle text-primary border">@vh.Hizmet!.Ad</span>
+                                }
+                            </div>
+                        </td>
+                        <td class="small text-muted">@(v.AppUser?.Email ?? "-")</td>
+                        <td class="text-end">
+                            <a asp-action="Duzenle" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <form asp-action="Sil" asp-route-id="@v.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu veteriner hekimi silmek istediğinize emin misiniz?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

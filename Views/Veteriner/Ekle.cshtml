@@ -1,0 +1,105 @@
+@model VeterinerViewModel
+@{
+    ViewData["Title"] = "Yeni Veteriner Ekle";
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new();
+    var tumGunler = ViewBag.TumGunler as (string Anahtar, string Etiket)[] ?? Array.Empty<(string, string)>();
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Yeni Veteriner Hekim Ekle</div>
+            <div class="card-body">
+                <form asp-action="Ekle" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="AdSoyad" class="form-label"></label>
+                            <input asp-for="AdSoyad" class="form-control" placeholder="Dr. ..." />
+                            <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="UzmanlikAlani" class="form-label"></label>
+                            <input asp-for="UzmanlikAlani" class="form-control" placeholder="Dahiliye, Cerrahi vb." />
+                            <span asp-validation-for="UzmanlikAlani" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="BaslangicSaati" class="form-label"></label>
+                            <input asp-for="BaslangicSaati" type="time" class="form-control" />
+                            <span asp-validation-for="BaslangicSaati" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="BitisSaati" class="form-label"></label>
+                            <input asp-for="BitisSaati" type="time" class="form-control" />
+                            <span asp-validation-for="BitisSaati" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Müsaitlik Günleri</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            @foreach (var gun in tumGunler)
+                            {
+                                var secili = Model.SeciliGunler.Contains(gun.Anahtar);
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="SeciliGunler"
+                                           value="@gun.Anahtar" id="gun_@gun.Anahtar" checked="@secili" />
+                                    <label class="form-check-label" for="gun_@gun.Anahtar">@gun.Etiket</label>
+                                </div>
+                            }
+                        </div>
+                        <span asp-validation-for="SeciliGunler" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Verebildiği Hizmetler</label>
+                        <div class="row g-2">
+                            @foreach (var h in hizmetler)
+                            {
+                                var secili = Model.SeciliHizmetIdleri.Contains(h.Id);
+                                <div class="col-md-6">
+                                    <div class="form-check border rounded p-2 ps-4">
+                                        <input class="form-check-input" type="checkbox" name="SeciliHizmetIdleri"
+                                               value="@h.Id" id="hizmet_@h.Id" checked="@secili" />
+                                        <label class="form-check-label" for="hizmet_@h.Id">
+                                            @h.Ad <span class="text-muted small">(@h.SureDakika dk)</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <span asp-validation-for="SeciliHizmetIdleri" class="text-danger small"></span>
+                    </div>
+
+                    <hr />
+                    <h6 class="text-muted mb-3">Veteriner Paneli Giriş Hesabı (Opsiyonel)</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="GirisEposta" class="form-label"></label>
+                            <input asp-for="GirisEposta" class="form-control" placeholder="hekim@patiklinik.com" />
+                            <span asp-validation-for="GirisEposta" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="GirisSifre" class="form-label"></label>
+                            <input asp-for="GirisSifre" class="form-control" />
+                            <span asp-validation-for="GirisSifre" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
