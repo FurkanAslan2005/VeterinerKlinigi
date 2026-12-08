@@ -24,9 +24,13 @@ public class VeterinerController : Controller
         _kullaniciYoneticisi = kullaniciYoneticisi;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? arama = null, int? hizmetId = null, string? gun = null)
     {
-        var veterinerler = await _veterinerServisi.TumVeterinerleriGetirAsync();
+        var veterinerler = await _veterinerServisi.VeterinerleriAraAsync(arama, hizmetId, gun);
+        await FormVerileriniYukleAsync();
+        ViewBag.Arama = arama;
+        ViewBag.SeciliHizmetId = hizmetId;
+        ViewBag.SeciliGun = gun;
         return View(veterinerler);
     }
 

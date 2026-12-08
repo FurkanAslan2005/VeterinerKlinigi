@@ -24,6 +24,36 @@ public class VeterinerServisi
             .ToListAsync();
     }
 
+    public async Task<List<Veteriner>> VeterinerleriAraAsync(string? arama = null, int? hizmetId = null, string? gun = null)
+    {
+        var sorgu = _db.Veterinerler
+            .Include(v => v.AppUser)
+            .Include(v => v.VeterinerHizmetler)
+                .ThenInclude(vh => vh.Hizmet)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(arama))
+        {
+            var kelime = arama.Trim().ToLower();
+            sorgu = sorgu.Where(v =>
+                v.AdSoyad.ToLower().Contains(kelime) ||
+                v.UzmanlikAlani.ToLower().Contains(kelime));
+        }
+
+        if (hizmetId.HasValue)
+        {
+            sorgu = sorgu.Where(v => v.VeterinerHizmetler.Any(vh => vh.HizmetId == hizmetId.Value));
+        }
+
+        if (!string.IsNullOrWhiteSpace(gun))
+        {
+            var arananGun = gun.Trim().ToLower();
+            sorgu = sorgu.Where(v => v.MusaitlikGunleri.ToLower().Contains(arananGun));
+        }
+
+        return await sorgu.OrderBy(v => v.AdSoyad).ToListAsync();
+    }
+
     public async Task<Veteriner?> VeterinerGetirAsync(int id)
     {
         return await _db.Veterinerler

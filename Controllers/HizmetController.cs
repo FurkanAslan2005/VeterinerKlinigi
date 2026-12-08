@@ -17,9 +17,12 @@ public class HizmetController : Controller
         _klinikServisi = klinikServisi;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? arama = null, int? klinikId = null)
     {
-        var hizmetler = await _klinikServisi.TumHizmetleriGetirAsync();
+        var hizmetler = await _klinikServisi.HizmetleriAraAsync(arama, klinikId);
+        await KlinikleriYukleAsync(klinikId);
+        ViewBag.Arama = arama;
+        ViewBag.SeciliKlinikId = klinikId;
         return View(hizmetler);
     }
 

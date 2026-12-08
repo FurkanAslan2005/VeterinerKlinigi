@@ -75,6 +75,28 @@ public class KlinikServisi
             .ToListAsync();
     }
 
+    public async Task<List<Hizmet>> HizmetleriAraAsync(string? arama = null, int? klinikId = null)
+    {
+        var sorgu = _db.Hizmetler
+            .Include(h => h.Klinik)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(arama))
+        {
+            var kelime = arama.Trim().ToLower();
+            sorgu = sorgu.Where(h =>
+                h.Ad.ToLower().Contains(kelime) ||
+                (h.Aciklama != null && h.Aciklama.ToLower().Contains(kelime)));
+        }
+
+        if (klinikId.HasValue)
+        {
+            sorgu = sorgu.Where(h => h.KlinikId == klinikId.Value);
+        }
+
+        return await sorgu.OrderBy(h => h.Ad).ToListAsync();
+    }
+
     public async Task<Hizmet?> HizmetGetirAsync(int id)
     {
         return await _db.Hizmetler

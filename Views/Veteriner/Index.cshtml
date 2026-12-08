@@ -1,11 +1,48 @@
 @model List<Veteriner>
 @{
     ViewData["Title"] = "Veteriner Hekimler";
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new();
+    var tumGunler = ViewBag.TumGunler as (string Anahtar, string Etiket)[] ?? Array.Empty<(string, string)>();
+    int? seciliHizmetId = ViewBag.SeciliHizmetId as int?;
+    string? seciliGun = ViewBag.SeciliGun as string;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="h4 fw-bold mb-0">Veteriner Hekim Yönetimi</h2>
     <a asp-action="Ekle" class="btn btn-primary">+ Yeni Veteriner Ekle</a>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <input type="text" name="arama" value="@ViewBag.Arama" class="form-control form-control-sm"
+                       placeholder="Ad soyad veya uzmanlık ara..." />
+            </div>
+            <div class="col-md-3">
+                <select name="hizmetId" class="form-select form-select-sm">
+                    <option value="">Tüm Hizmetler</option>
+                    @foreach (var h in hizmetler)
+                    {
+                        <option value="@h.Id" selected="@(seciliHizmetId == h.Id)">@h.Ad</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="gun" class="form-select form-select-sm">
+                    <option value="">Tüm Günler</option>
+                    @foreach (var g in tumGunler)
+                    {
+                        <option value="@g.Anahtar" selected="@(seciliGun == g.Anahtar)">@g.Etiket</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Filtrele</button>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Temizle</a>
+            </div>
+        </form>
+    </div>
 </div>
 
 <div class="card shadow-sm">
@@ -22,6 +59,12 @@
                 </tr>
             </thead>
             <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">Arama kriterlerine uygun veteriner bulunamadı.</td>
+                    </tr>
+                }
                 @foreach (var v in Model)
                 {
                     <tr>

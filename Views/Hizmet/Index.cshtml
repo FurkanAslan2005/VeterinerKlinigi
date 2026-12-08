@@ -8,6 +8,26 @@
     <a asp-action="Ekle" class="btn btn-primary">+ Yeni Hizmet Ekle</a>
 </div>
 
+<div class="card shadow-sm mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <input type="text" name="arama" value="@ViewBag.Arama" class="form-control form-control-sm"
+                       placeholder="Hizmet adı veya açıklama ara..." />
+            </div>
+            <div class="col-md-4">
+                <select name="klinikId" asp-items="ViewBag.Klinikler" class="form-select form-select-sm">
+                    <option value="">Tüm Klinikler</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Filtrele</button>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Temizle</a>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="card shadow-sm">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
@@ -21,6 +41,12 @@
                 </tr>
             </thead>
             <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">Arama kriterlerine uygun hizmet bulunamadı.</td>
+                    </tr>
+                }
                 @foreach (var h in Model)
                 {
                     <tr>
