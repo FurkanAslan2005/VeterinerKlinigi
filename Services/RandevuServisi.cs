@@ -226,7 +226,13 @@ public class RandevuServisi
         return IslemSonucu<Randevu>.Tamam(yeniRandevu, "Randevu talebiniz oluşturuldu ve onay bekliyor.");
     }
 
-    public async Task<List<Randevu>> RandevulariGetirAsync(string kullaniciId, bool adminMi, bool veterinerMi)
+    public async Task<List<Randevu>> RandevulariGetirAsync(
+        string kullaniciId,
+        bool adminMi,
+        bool veterinerMi,
+        RandevuDurumu? durum = null,
+        string? arama = null,
+        DateTime? tarih = null)
     {
         var sorgu = _db.Randevular
             .Include(r => r.EvcilHayvan)
@@ -245,6 +251,28 @@ public class RandevuServisi
             {
                 sorgu = sorgu.Where(r => r.EvcilHayvan != null && r.EvcilHayvan.AppUserId == kullaniciId);
             }
+        }
+
+        if (durum.HasValue)
+        {
+            sorgu = sorgu.Where(r => r.Durum == durum.Value);
+        }
+
+        if (tarih.HasValue)
+        {
+            var gunBaslangic = tarih.Value.Date;
+            var gunBitis = gunBaslangic.AddDays(1);
+            sorgu = sorgu.Where(r => r.BaslangicTarihSaati >= gunBaslangic && r.BaslangicTarihSaati < gunBitis);
+        }
+
+        if (!string.IsNullOrWhiteSpace(arama))
+        {
+            var kelime = arama.Trim().ToLower();
+            sorgu = sorgu.Where(r =>
+                (r.EvcilHayvan != null && r.EvcilHayvan.Ad.ToLower().Contains(kelime)) ||
+                (r.EvcilHayvan != null && r.EvcilHayvan.Sahip != null && r.EvcilHayvan.Sahip.AdSoyad.ToLower().Contains(kelime)) ||
+                (r.Hizmet != null && r.Hizmet.Ad.ToLower().Contains(kelime)) ||
+                (r.Veteriner != null && r.Veteriner.AdSoyad.ToLower().Contains(kelime)));
         }
 
         return await sorgu

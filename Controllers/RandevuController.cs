@@ -32,10 +32,22 @@ public class RandevuController : Controller
     private bool AdminMi => User.IsInRole("Admin");
     private bool VeterinerMi => User.IsInRole("Veteriner");
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(RandevuDurumu? durum = null, string? arama = null, DateTime? tarih = null)
     {
-        var randevular = await _randevuServisi.RandevulariGetirAsync(KullaniciId, AdminMi, VeterinerMi);
-        return View(randevular);
+        var tumRandevular = await _randevuServisi.RandevulariGetirAsync(KullaniciId, AdminMi, VeterinerMi);
+        ViewBag.ToplamSayi = tumRandevular.Count;
+        ViewBag.BekleyenSayi = tumRandevular.Count(r => r.Durum == RandevuDurumu.Bekliyor);
+        ViewBag.OnaylananSayi = tumRandevular.Count(r => r.Durum == RandevuDurumu.Onaylandi);
+        ViewBag.TamamlananSayi = tumRandevular.Count(r => r.Durum == RandevuDurumu.Tamamlandi);
+
+        var filtrelenmis = (durum.HasValue || !string.IsNullOrWhiteSpace(arama) || tarih.HasValue)
+            ? await _randevuServisi.RandevulariGetirAsync(KullaniciId, AdminMi, VeterinerMi, durum, arama, tarih)
+            : tumRandevular;
+
+        ViewBag.SeciliDurum = durum;
+        ViewBag.Arama = arama;
+        ViewBag.Tarih = tarih?.ToString("yyyy-MM-dd");
+        return View(filtrelenmis);
     }
 
     public async Task<IActionResult> Detay(int id)
