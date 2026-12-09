@@ -25,3 +25,24 @@ body {
 .slot-btn {
     min-width: 74px;
 }
+
+@media print {
+    header, footer, .no-print, .alert {
+        display: none !important;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    .container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .karne-karti {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+    }
+}

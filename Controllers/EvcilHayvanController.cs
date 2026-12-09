@@ -11,11 +11,16 @@ namespace VeterinerKlinigi.Controllers;
 public class EvcilHayvanController : Controller
 {
     private readonly EvcilHayvanServisi _evcilHayvanServisi;
+    private readonly KlinikServisi _klinikServisi;
     private readonly IWebHostEnvironment _ortam;
 
-    public EvcilHayvanController(EvcilHayvanServisi evcilHayvanServisi, IWebHostEnvironment ortam)
+    public EvcilHayvanController(
+        EvcilHayvanServisi evcilHayvanServisi,
+        KlinikServisi klinikServisi,
+        IWebHostEnvironment ortam)
     {
         _evcilHayvanServisi = evcilHayvanServisi;
+        _klinikServisi = klinikServisi;
         _ortam = ortam;
     }
 
@@ -37,6 +42,19 @@ public class EvcilHayvanController : Controller
         if (!_evcilHayvanServisi.HayvanErisimYetkisiVarMi(hayvan, KullaniciId, AdminMi))
             return Forbid();
 
+        return View(hayvan);
+    }
+
+    public async Task<IActionResult> AsiKarnesi(int id)
+    {
+        var hayvan = await _evcilHayvanServisi.HayvanGetirAsync(id);
+        if (hayvan == null) return NotFound();
+
+        if (!_evcilHayvanServisi.HayvanErisimYetkisiVarMi(hayvan, KullaniciId, AdminMi))
+            return Forbid();
+
+        var klinikler = await _klinikServisi.TumKlinikleriGetirAsync();
+        ViewBag.Klinik = klinikler.FirstOrDefault();
         return View(hayvan);
     }
 
