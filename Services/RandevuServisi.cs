@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Dtos;
 using VeterinerKlinigi.Models;
+using VeterinerKlinigi.ViewModels;
 
 namespace VeterinerKlinigi.Services;
 
@@ -391,6 +392,51 @@ public class RandevuServisi
         }).ToList();
 
         return rapor;
+    }
+
+    public async Task<DashboardViewModel> DashboardOzetiGetirAsync()
+    {
+        var bugun = DateTime.Today;
+        var yarin = bugun.AddDays(1);
+        var asiSiniri = bugun.AddDays(30);
+
+        var randevular = await _db.Randevular
+            .Include(r => r.EvcilHayvan)
+                .ThenInclude(e => e!.Sahip)
+            .Include(r => r.Hizmet)
+            .Include(r => r.Veteriner)
+            .OrderByDescending(r => r.BaslangicTarihSaati)
+            .ToListAsync();
+
+        var yaklasanAsilar = await _db.AsiKayitlari
+            .Include(a => a.EvcilHayvan)
+                .ThenInclude(e => e!.Sahip)
+            .Where(a => a.SonrakiDozTarihi.HasValue && a.SonrakiDozTarihi.Value.Date <= asiSiniri)
+            .OrderBy(a => a.SonrakiDozTarihi)
+            .Take(6)
+            .ToListAsync();
+
+        return new DashboardViewModel
+        {
+            ToplamKlinik = await _db.Klinikler.CountAsync(),
+            ToplamHizmet = await _db.Hizmetler.CountAsync(),
+            ToplamVeteriner = await _db.Veterinerler.CountAsync(),
+            ToplamEvcilHayvan = await _db.EvcilHayvanlar.CountAsync(),
+            ToplamKullanici = await _db.Users.CountAsync(),
+            ToplamRandevu = randevular.Count,
+            BugunkuRandevu = randevular.Count(r => r.BaslangicTarihSaati >= bugun && r.BaslangicTarihSaati < yarin),
+            BekleyenRandevu = randevular.Count(r => r.Durum == RandevuDurumu.Bekliyor),
+            OnaylananRandevu = randevular.Count(r => r.Durum == RandevuDurumu.Onaylandi),
+            TamamlananRandevu = randevular.Count(r => r.Durum == RandevuDurumu.Tamamlandi),
+            TamamlananCiro = randevular
+                .Where(r => r.Durum == RandevuDurumu.Tamamlandi)
+                .Sum(r => r.Ucret),
+            AktifVeTamamlananCiro = randevular
+                .Where(r => r.Durum == RandevuDurumu.Onaylandi || r.Durum == RandevuDurumu.Tamamlandi)
+                .Sum(r => r.Ucret),
+            SonRandevular = randevular.Take(6).ToList(),
+            YaklasanAsilar = yaklasanAsilar
+        };
     }
 
     public static RandevuSonucDto DtoyaDonustur(Randevu r) => new()

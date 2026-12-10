@@ -1,0 +1,151 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Yönetim Özeti";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-0">Yönetim Paneli Özeti</h2>
+        <div class="small text-muted">Klinik, hasta, randevu ve gelir durumuna hızlı bakış</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Klinik" asp-action="Ekle" class="btn btn-sm btn-outline-primary">+ Klinik</a>
+        <a asp-controller="Hizmet" asp-action="Ekle" class="btn btn-sm btn-outline-primary">+ Hizmet</a>
+        <a asp-controller="Veteriner" asp-action="Ekle" class="btn btn-sm btn-outline-primary">+ Veteriner</a>
+        <a asp-controller="Randevu" asp-action="Rapor" class="btn btn-sm btn-success">Detaylı Ciro Raporu</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm border-0 border-start border-4 border-primary h-100">
+            <div class="card-body">
+                <div class="small text-muted">Kayıtlı Hasta (Evcil Hayvan)</div>
+                <div class="fs-3 fw-bold text-primary">@Model.ToplamEvcilHayvan</div>
+                <div class="small text-muted">@Model.ToplamKullanici toplam kullanıcı</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm border-0 border-start border-4 border-warning h-100">
+            <div class="card-body">
+                <div class="small text-muted">Onay Bekleyen Randevu</div>
+                <div class="fs-3 fw-bold text-warning">@Model.BekleyenRandevu</div>
+                <div class="small text-muted">Bugün @Model.BugunkuRandevu randevu</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm border-0 border-start border-4 border-info h-100">
+            <div class="card-body">
+                <div class="small text-muted">Klinik / Hizmet / Hekim</div>
+                <div class="fs-3 fw-bold text-info">@Model.ToplamKlinik / @Model.ToplamHizmet / @Model.ToplamVeteriner</div>
+                <div class="small text-muted">@Model.ToplamRandevu toplam randevu</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm border-0 border-start border-4 border-success h-100">
+            <div class="card-body">
+                <div class="small text-muted">Tamamlanan Ciro</div>
+                <div class="fs-3 fw-bold text-success">@Model.TamamlananCiro.ToString("N0") TL</div>
+                <div class="small text-muted">Onaylı dahil: @Model.AktifVeTamamlananCiro.ToString("N0") TL</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <span>Son Randevular</span>
+                <a asp-controller="Randevu" asp-action="Index" class="btn btn-sm btn-outline-primary">Tümünü Gör</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Hasta</th>
+                            <th>Hizmet / Hekim</th>
+                            <th>Durum</th>
+                            <th class="text-end">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.SonRandevular.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-3">Henüz randevu kaydı yok.</td>
+                            </tr>
+                        }
+                        @foreach (var r in Model.SonRandevular)
+                        {
+                            var rozet = r.Durum switch
+                            {
+                                RandevuDurumu.Bekliyor => "bg-warning text-dark",
+                                RandevuDurumu.Onaylandi => "bg-primary",
+                                RandevuDurumu.Tamamlandi => "bg-success",
+                                RandevuDurumu.Reddedildi => "bg-danger",
+                                _ => "bg-secondary"
+                            };
+
+                            <tr>
+                                <td class="small">@r.BaslangicTarihSaati.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>
+                                    <div class="fw-semibold">@r.EvcilHayvan?.Ad</div>
+                                    <div class="small text-muted">@r.EvcilHayvan?.Sahip?.AdSoyad</div>
+                                </td>
+                                <td>
+                                    <div>@r.Hizmet?.Ad</div>
+                                    <div class="small text-muted">@r.Veteriner?.AdSoyad</div>
+                                </td>
+                                <td><span class="badge @rozet">@r.Durum</span></td>
+                                <td class="text-end">
+                                    <a asp-controller="Randevu" asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <span>Yaklaşan / Gecikmiş Aşılar (30 Gün)</span>
+                <a asp-controller="AsiKaydi" asp-action="Index" class="btn btn-sm btn-outline-warning text-dark">Aşı Takvimi</a>
+            </div>
+            <div class="card-body">
+                @if (!Model.YaklasanAsilar.Any())
+                {
+                    <p class="text-muted small mb-0">Önümüzdeki 30 gün içinde yaklaşan aşı kaydı bulunmuyor.</p>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var asi in Model.YaklasanAsilar)
+                        {
+                            var kalan = (asi.SonrakiDozTarihi!.Value.Date - DateTime.Today).Days;
+                            var rozet = kalan < 0 ? "bg-danger" : (kalan <= 7 ? "bg-danger" : "bg-warning text-dark");
+                            var metin = kalan < 0 ? $"{Math.Abs(kalan)} gün gecikti" : (kalan == 0 ? "Bugün" : $"{kalan} gün kaldı");
+
+                            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold">@asi.EvcilHayvan?.Ad — @asi.AsiAdi</div>
+                                    <div class="small text-muted">
+                                        Sahip: @(asi.EvcilHayvan?.Sahip?.AdSoyad ?? "-") • Tarih: @asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy")
+                                    </div>
+                                </div>
+                                <span class="badge @rozet">@metin</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
