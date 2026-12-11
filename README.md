@@ -21,7 +21,8 @@
 - **Rol Tabanlı Yetkilendirme (ASP.NET Core Identity):** `Admin`, `Veteriner` ve `Uye` rolleri.
 - **Ortak Servis Katmanı (`Services/`):** MVC Controller'lar, REST API uçları ve MCP araçları aynı iş kurallarını (`KlinikServisi`, `VeterinerServisi`, `EvcilHayvanServisi`, `RandevuServisi`) kullanır.
 - **Akıllı Randevu Çakışma ve Müsaitlik Kontrolü:** Seçilen tarih/saatin veterinerin çalışma günleri ve saatleri ile klinik çalışma saatleri içinde olup olmadığı ve hizmet süresi dahil aktif (`Bekliyor`/`Onaylandi`) randevularla çakışma olup olmadığı denetlenir.
-- **Aşı Takibi ve Hatırlatmalar:** Hayvan sahipleri evcil hayvanlarına ait aşıları kaydedebilir, yaklaşan veya gecikmiş dozları ana sayfada ve aşı takviminde belirgin uyarılarla görebilir.
+- **Aşı Takibi, Hatırlatmalar ve Aşı Karnesi:** Hayvan sahipleri evcil hayvanlarına ait aşıları kaydedebilir, yaklaşan veya gecikmiş dozları ana sayfada ve aşı takviminde belirgin uyarılarla görebilir ve IDOR korumalı yazdırılabilir **Aşı Karnesi** çıktısı alabilir.
+- **Arama, Filtreleme ve Yönetim Özeti (Dashboard):** Hizmetler, veterinerler ve randevular sayfalarında çoklu filtreleme ile Admin rolüne özel özet istatistik, son randevular ve gelir takip ekranı bulunur.
 - **IDOR ve Over-Posting Koruması:** `Uye` rolündeki kullanıcılar yalnızca kendi evcil hayvanlarına, aşılarına ve randevularına erişebilir; tüm POST işlemlerinde `ViewModel` ve `[ValidateAntiForgeryToken]` kullanılır.
 - **REST API ve MCP Sunucusu:** Dış istemciler ve yapay zekâ asistanları için DTO tabanlı REST API uçları ile yetkilendirme korumalı MCP (`/mcp`) araçları sunulur.
 
